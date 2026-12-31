@@ -105,6 +105,10 @@ class SqlAlchemyOrderRepository(OrderRepository):
         models = self.db.scalars(select(OrderModel).options(*_LOAD_OPTIONS)).unique().all()
         return [order_to_entity(m) for m in models]
 
+    def exists_with_product(self, product_id: int) -> bool:
+        stmt = select(OrderItemModel.id).where(OrderItemModel.product_id == product_id).limit(1)
+        return self.db.scalar(stmt) is not None
+
     def count_by_user(self, user_id: int) -> int:
         return (
             self.db.scalar(
