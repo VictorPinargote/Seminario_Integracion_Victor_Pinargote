@@ -1,8 +1,6 @@
 # tests/test_products.py
 import pytest
 
-from app.infrastructure.config import settings
-
 
 def _crear_categoria(staff_client, name="Hogar"):
     return staff_client.post("/api/categories/", json={"name": name}).json()
@@ -105,12 +103,6 @@ def test_product_stats(staff_client):
 
 
 # ── Casos añadidos a los 8 del tutorial ─────────────────────────────────
-
-
-@pytest.fixture()
-def media(tmp_path, monkeypatch):
-    monkeypatch.setattr(settings, "MEDIA_ROOT", tmp_path)
-    return tmp_path
 
 
 def _crear_producto(staff_client, **extra):
