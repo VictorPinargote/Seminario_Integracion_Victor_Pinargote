@@ -5,6 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.infrastructure.config import settings
 from app.infrastructure.db.database import Base, get_db
 from app.presentation.main import app
 
@@ -79,3 +80,10 @@ def staff_client(db_session: Session):
     access = login.json()["access"]
     admin.headers.update({"Authorization": f"Bearer {access}"})
     return admin
+
+
+@pytest.fixture()
+def media(tmp_path, monkeypatch):
+    """Redirige las subidas a una carpeta temporal."""
+    monkeypatch.setattr(settings, "MEDIA_ROOT", tmp_path)
+    return tmp_path
