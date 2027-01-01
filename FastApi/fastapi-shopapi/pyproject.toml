@@ -1,10 +1,10 @@
 [project]
 name = "fastapi-shopapi"
 version = "0.1.0"
-description = "Add your description here"
+description = "API REST de una tienda en línea con FastAPI y Clean Architecture"
 readme = "README.md"
 authors = [
-    { name = "hhhernan234", email = "varashernan9@gmail.com" }
+    { name = "Victor Joel Pinargote Alvarez" }
 ]
 requires-python = ">=3.12"
 dependencies = [
