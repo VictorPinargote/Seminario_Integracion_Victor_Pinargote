@@ -8,6 +8,7 @@ from app.application.use_cases.emails.dispatch_notification_emails import (
     DispatchNotificationEmailsUseCase,
 )
 from app.domain.entities.user import User
+from app.presentation.api import metadata
 from app.presentation.api.dependencies import (
     get_build_notification_recipients_use_case,
     get_dispatch_notification_emails_use_case,
@@ -15,7 +16,7 @@ from app.presentation.api.dependencies import (
 )
 from app.presentation.api.schemas.email import SendNotificationRequest, SendNotificationResponse
 
-router = APIRouter(tags=["emails"])
+router = APIRouter(tags=[metadata.CORREOS])
 
 
 @router.post(
@@ -34,6 +35,10 @@ def send_notification(
         get_dispatch_notification_emails_use_case
     ),
 ) -> SendNotificationResponse:
+    """Envía a un cliente, o a todos los clientes activos si no se indica `user_id`.
+
+    El envío ocurre en segundo plano.
+    """
     recipients = build_recipients.execute(body.user_id)
 
     background_tasks.add_task(dispatch.execute, recipients, body.subject, body.message)

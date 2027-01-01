@@ -2,7 +2,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.presentation.api.schemas.categories import CategoryOut
 
@@ -36,27 +36,42 @@ class ProductOut(BaseModel):
 
 
 class ProductCreate(BaseModel):
-    name: str
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "name": "Teclado mecánico",
+                    "description": "Teclado con distribución en español",
+                    "price": "49.99",
+                    "stock": 20,
+                    "is_active": True,
+                    "category_id": 1,
+                }
+            ]
+        }
+    )
+
+    name: str = Field(max_length=200)
     description: str = ""
-    price: Decimal
+    price: Decimal = Field(max_digits=10, decimal_places=2)
     stock: int = 0
     is_active: bool = True
     category_id: int
 
 
 class ProductUpdate(BaseModel):
-    name: str | None = None
+    name: str | None = Field(default=None, max_length=200)
     description: str | None = None
-    price: Decimal | None = None
+    price: Decimal | None = Field(default=None, max_digits=10, decimal_places=2)
     stock: int | None = None
     is_active: bool | None = None
     category_id: int | None = None
 
 
 class ProductPut(BaseModel):
-    name: str
+    name: str = Field(max_length=200)
     description: str
-    price: Decimal
+    price: Decimal = Field(max_digits=10, decimal_places=2)
     stock: int
     is_active: bool
     category_id: int

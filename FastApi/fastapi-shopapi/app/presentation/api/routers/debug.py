@@ -3,13 +3,15 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter
 
+from app.presentation.api import metadata
 from app.presentation.api.schemas.user import UserOut
 
-router = APIRouter(tags=["debug"])
+router = APIRouter(tags=[metadata.DEPURACION])
 
 
-@router.get("/_debug/users-sample/", response_model=UserOut)
+@router.get("/_debug/users-sample/", summary="Usuario de ejemplo", response_model=UserOut)
 def users_sample() -> UserOut:
+    """Devuelve un usuario ficticio para comprobar el formato de las respuestas."""
     return UserOut(
         id=999,
         username="usuario_demo",

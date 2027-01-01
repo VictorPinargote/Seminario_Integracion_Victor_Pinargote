@@ -1,7 +1,7 @@
 # app/presentation/api/schemas/categories.py
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CategoryOut(BaseModel):
@@ -17,22 +17,34 @@ class CategoryOut(BaseModel):
 
 
 class CategoryCreate(BaseModel):
-    name: str
-    slug: str | None = None
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "name": "Electrónica",
+                    "description": "Dispositivos y accesorios",
+                    "is_active": True,
+                }
+            ]
+        }
+    )
+
+    name: str = Field(max_length=100)
+    slug: str | None = Field(default=None, max_length=110)
     description: str = ""
     is_active: bool = True
 
 
 class CategoryUpdate(BaseModel):
-    name: str | None = None
-    slug: str | None = None
+    name: str | None = Field(default=None, max_length=100)
+    slug: str | None = Field(default=None, max_length=110)
     description: str | None = None
     is_active: bool | None = None
 
 
 class CategoryPut(BaseModel):
-    name: str
-    slug: str
+    name: str = Field(max_length=100)
+    slug: str = Field(max_length=110)
     description: str
     is_active: bool
 
