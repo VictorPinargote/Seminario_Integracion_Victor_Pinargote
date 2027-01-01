@@ -4,7 +4,11 @@
 
 ## Autor:
 
-Victor Pinargote
+Victor Joel Pinargote Alvarez
+
+## Proyecto ShopAPI
+
+API REST de una tienda en línea con FastAPI y Clean Architecture. Las instrucciones para ejecutarla desde cero, las tecnologías y la relación de checkpoints están en el [README del proyecto](FastApi/fastapi-shopapi/README.md).
 
 ## 🌟 ¡Bienvenidos al Seminario!
 
