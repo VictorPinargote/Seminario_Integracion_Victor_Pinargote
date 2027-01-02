@@ -30,7 +30,9 @@ def test_list_categories_sin_ser_staff_funciona_lectura(client, staff_client):
 
 def test_update_category_patch_parcial(staff_client):
     creada = staff_client.post("/api/categories/", json={"name": "Deportes"}).json()
-    response = staff_client.patch(f"/api/categories/{creada['id']}/", json={"description": "Todo deporte"})
+    response = staff_client.patch(
+        f"/api/categories/{creada['id']}/", json={"description": "Todo deporte"}
+    )
     assert response.status_code == 200
     assert response.json()["description"] == "Todo deporte"
     assert response.json()["name"] == "Deportes"
@@ -40,7 +42,12 @@ def test_replace_category_put_completo(staff_client):
     creada = staff_client.post("/api/categories/", json={"name": "Libros"}).json()
     response = staff_client.put(
         f"/api/categories/{creada['id']}/",
-        json={"name": "Libros y Revistas", "slug": "libros-y-revistas", "description": "x", "is_active": False},
+        json={
+            "name": "Libros y Revistas",
+            "slug": "libros-y-revistas",
+            "description": "x",
+            "is_active": False,
+        },
     )
     assert response.status_code == 200
     assert response.json()["slug"] == "libros-y-revistas"
@@ -68,3 +75,10 @@ def test_category_stats(staff_client):
     assert body["total"] == 2
     assert body["active"] == 1
     assert body["inactive"] == 1
+
+
+def test_patch_con_null_no_rompe(staff_client):
+    creada = staff_client.post("/api/categories/", json={"name": "Nulos"}).json()
+    response = staff_client.patch(f"/api/categories/{creada['id']}/", json={"name": None})
+    assert response.status_code == 200
+    assert response.json()["name"] == "Nulos"

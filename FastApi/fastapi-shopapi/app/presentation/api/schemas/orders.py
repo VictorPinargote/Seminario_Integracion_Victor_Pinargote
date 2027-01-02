@@ -31,6 +31,8 @@ class OrderOut(BaseModel):
 
 
 class AddItemIn(BaseModel):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"product_id": 1, "quantity": 2}]})
+
     product_id: int
     quantity: int = Field(ge=1)
 

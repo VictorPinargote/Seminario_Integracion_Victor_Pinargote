@@ -1,7 +1,7 @@
 # app/presentation/api/schemas/users.py
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserProfileOut(BaseModel):
@@ -20,8 +20,8 @@ class UserProfileOut(BaseModel):
 
 
 class UserProfileUpdate(BaseModel):
-    first_name: str | None = None
-    last_name: str | None = None
+    first_name: str | None = Field(default=None, max_length=150)
+    last_name: str | None = Field(default=None, max_length=150)
     email: EmailStr | None = None
 
 
@@ -47,27 +47,43 @@ class UserAdminOut(BaseModel):
 
 
 class UserAdminCreate(BaseModel):
-    username: str
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "username": "carlos",
+                    "email": "carlos@example.com",
+                    "password": "clave-de-ejemplo",
+                    "first_name": "Carlos",
+                    "last_name": "Vera",
+                    "is_staff": False,
+                    "is_active": True,
+                }
+            ]
+        }
+    )
+
+    username: str = Field(max_length=150)
     email: EmailStr
-    password: str
-    first_name: str = ""
-    last_name: str = ""
+    password: str = Field(min_length=8)
+    first_name: str = Field(default="", max_length=150)
+    last_name: str = Field(default="", max_length=150)
     is_staff: bool = False
     is_active: bool = True
 
 
 class UserAdminUpdate(BaseModel):
     email: EmailStr | None = None
-    first_name: str | None = None
-    last_name: str | None = None
+    first_name: str | None = Field(default=None, max_length=150)
+    last_name: str | None = Field(default=None, max_length=150)
     is_staff: bool | None = None
     is_active: bool | None = None
 
 
 class UserAdminPut(BaseModel):
     email: EmailStr
-    first_name: str
-    last_name: str
+    first_name: str = Field(max_length=150)
+    last_name: str = Field(max_length=150)
     is_staff: bool
     is_active: bool
 

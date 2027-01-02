@@ -16,6 +16,7 @@ from app.application.use_cases.products.restock_product import RestockProductUse
 from app.application.use_cases.products.update_product import UpdateProductUseCase
 from app.domain.entities.user import User
 from app.domain.repositories.product_repository import ProductFilters
+from app.presentation.api import metadata
 from app.presentation.api.dependencies import (
     get_create_product_use_case,
     get_current_user,
@@ -41,24 +42,26 @@ from app.presentation.api.schemas.products import (
     ProductUpdate,
 )
 
-router = APIRouter(prefix="/products", tags=["products"])
+router = APIRouter(prefix="/products", tags=[metadata.PRODUCTOS])
 
 
-@router.get("/available/")
+@router.get("/available/", summary="Catálogo público")
 def available_products(
     request: Request,
     params: PageParams = Depends(),
     use_case: ListAvailableProductsUseCase = Depends(get_list_available_products_use_case),
 ) -> dict:
+    """No requiere sesión. Muestra productos activos con stock."""
     pagina = use_case.execute(params.page, params.page_size)
     return paginated_response(pagina, params, request, product_view_to_out)
 
 
-@router.get("/stats/", response_model=ProductStatsOut)
+@router.get("/stats/", summary="Estadísticas de productos", response_model=ProductStatsOut)
 def product_stats(
     _usuario: User = Depends(get_current_user),
     use_case: GetProductStatsUseCase = Depends(get_product_stats_use_case),
 ) -> ProductStatsOut:
+    """Totales, precios y stock del catálogo."""
     stats = use_case.execute()
     return ProductStatsOut(
         total_active=stats.total_active,
@@ -71,7 +74,7 @@ def product_stats(
     )
 
 
-@router.get("/")
+@router.get("/", summary="Listar productos")
 def list_products(
     request: Request,
     params: PageParams = Depends(),
@@ -88,6 +91,7 @@ def list_products(
     _usuario: User = Depends(staff_write_or_read),
     use_case: ListProductsUseCase = Depends(get_list_products_use_case),
 ) -> dict:
+    """Lista paginada con filtros por precio, stock, categoría y estado."""
     filtros = ProductFilters(
         name=name,
         price_min=price_min,
@@ -104,12 +108,13 @@ def list_products(
     return paginated_response(pagina, params, request, product_view_to_out)
 
 
-@router.post("/", response_model=ProductOut, status_code=201)
+@router.post("/", summary="Crear un producto", response_model=ProductOut, status_code=201)
 def create_product(
     payload: ProductCreate,
     _usuario: User = Depends(staff_write_or_read),
     use_case: CreateProductUseCase = Depends(get_create_product_use_case),
 ) -> ProductOut:
+    """Solo staff. El precio debe ser mayor que 0 y la categoría, activa."""
     vista = use_case.execute(
         payload.name,
         payload.description,
@@ -121,17 +126,19 @@ def create_product(
     return product_view_to_out(vista)
 
 
-@router.get("/{product_id}/", response_model=ProductOut)
+@router.get("/{product_id}/", summary="Ver un producto", response_model=ProductOut)
 def get_product(
     product_id: int,
     _usuario: User = Depends(staff_write_or_read),
     use_case: GetProductUseCase = Depends(get_get_product_use_case),
 ) -> ProductOut:
+    """Incluye el precio con IVA del 15 % y su categoría."""
     return product_view_to_out(use_case.execute(product_id))
 
 
 @router.patch(
     "/{product_id}/",
+    summary="Editar un producto o subir su imagen",
     response_model=ProductOut,
     openapi_extra=documentar_cuerpo(ProductUpdate, "image"),
 )
@@ -141,29 +148,35 @@ async def update_product(
     _usuario: User = Depends(require_staff_user),
     use_case: UpdateProductUseCase = Depends(get_update_product_use_case),
 ) -> ProductOut:
+    """Solo staff. Acepta JSON o `multipart/form-data`.
+
+    La imagen puede ser JPEG, PNG o WebP de hasta 2 MB.
+    """
     changes, image = await leer_cambios(request, ProductUpdate, "image")
     vista = use_case.execute(product_id, changes, image)
     return product_view_to_out(vista)
 
 
-@router.post("/{product_id}/restock/")
+@router.post("/{product_id}/restock/", summary="Reabastecer stock")
 def restock_product(
     product_id: int,
     payload: dict,
     _usuario: User = Depends(require_staff_user),
     use_case: RestockProductUseCase = Depends(get_restock_product_use_case),
 ) -> dict:
+    """Solo staff. Suma `quantity` al stock actual."""
     product_id_result, name, new_stock = use_case.execute(product_id, payload.get("quantity", 0))
     return {"id": product_id_result, "name": name, "new_stock": new_stock}
 
 
-@router.put("/{product_id}/", response_model=ProductOut)
+@router.put("/{product_id}/", summary="Reemplazar un producto", response_model=ProductOut)
 def replace_product(
     product_id: int,
     payload: ProductPut,
     _usuario: User = Depends(staff_write_or_read),
     use_case: ReplaceProductUseCase = Depends(get_replace_product_use_case),
 ) -> ProductOut:
+    """Solo staff. Exige todos los campos."""
     vista = use_case.execute(
         product_id,
         payload.name,
@@ -176,10 +189,11 @@ def replace_product(
     return product_view_to_out(vista)
 
 
-@router.delete("/{product_id}/", status_code=204)
+@router.delete("/{product_id}/", summary="Eliminar un producto", status_code=204)
 def delete_product(
     product_id: int,
     _usuario: User = Depends(staff_write_or_read),
     use_case: DeleteProductUseCase = Depends(get_delete_product_use_case),
 ) -> None:
+    """Solo staff. No se permite si aparece en algún pedido."""
     use_case.execute(product_id)
