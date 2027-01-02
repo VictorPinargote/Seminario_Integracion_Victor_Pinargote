@@ -25,6 +25,12 @@ from app.application.use_cases.categories.list_category_products import (
 )
 from app.application.use_cases.categories.replace_category import ReplaceCategoryUseCase
 from app.application.use_cases.categories.update_category import UpdateCategoryUseCase
+from app.application.use_cases.emails.build_notification_recipients import (
+    BuildNotificationRecipientsUseCase,
+)
+from app.application.use_cases.emails.dispatch_notification_emails import (
+    DispatchNotificationEmailsUseCase,
+)
 from app.application.use_cases.orders.add_item import AddItemUseCase
 from app.application.use_cases.orders.confirm_order import ConfirmOrderUseCase
 from app.application.use_cases.orders.create_order import CreateOrderUseCase
@@ -458,6 +464,21 @@ def get_toggle_user_active_use_case(
     users: UserRepository = Depends(get_user_repository),
 ) -> ToggleUserActiveUseCase:
     return ToggleUserActiveUseCase(users)
+
+
+# ── Casos de uso: notificaciones por correo (página 15) ──
+
+
+def get_build_notification_recipients_use_case(
+    users: UserRepository = Depends(get_user_repository),
+) -> BuildNotificationRecipientsUseCase:
+    return BuildNotificationRecipientsUseCase(users)
+
+
+def get_dispatch_notification_emails_use_case(
+    email_sender: EmailSender = Depends(get_email_sender),
+) -> DispatchNotificationEmailsUseCase:
+    return DispatchNotificationEmailsUseCase(email_sender)
 
 
 # ── Dependencias de autenticación/autorización HTTP ────────────────────────
