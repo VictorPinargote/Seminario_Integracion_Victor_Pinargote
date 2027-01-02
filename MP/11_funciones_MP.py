@@ -1,31 +1,44 @@
-print("POO / Clases y Objetos en Python - Venta de Cursos")
-print()
+print("Funciones en Python - Venta de Cursos")
 
-print("==== Clase Basica ====")
-class Curso:
-    def __init__(self, titulo, precio, cupos):
-        self.titulo = titulo
-        self.precio = precio
-        self.cupos = cupos
+def saludar_estudiante():
+    print("Hola, bienvenido a la tienda de cursos")
 
-    def mostrar_info(self):
-        print("Curso:", self.titulo, "| Precio: $" + str(self.precio), "| Cupos:", self.cupos)
+saludar_estudiante()
 
-    def comprar_cupo(self):
-        if self.cupos > 0:
-            self.cupos = self.cupos - 1
-            print("Compra exitosa en", self.titulo + ". Cupos restantes:", self.cupos)
-        else:
-            print("No hay cupos disponibles en", self.titulo)
+def inscribir_estudiante(estudiante):
+    print(estudiante, "se inscribio en el curso")
 
-curso1 = Curso("Python desde Cero", 19.99, 3)
-curso2 = Curso("FastAPI y Bases de Datos", 29.99, 2)
+inscribir_estudiante("Victor")
+inscribir_estudiante("Carlos")
+inscribir_estudiante("Maria")
+inscribir_estudiante("Ana")
 
-curso1.mostrar_info()
-curso2.mostrar_info()
+def calcular_total(precio, cantidad):
+    total = precio * cantidad
+    return total
 
-print()
-print("==== Usar Metodos del Objeto ====")
-curso1.comprar_cupo()
-curso1.comprar_cupo()
-curso1.mostrar_info()
+resultado = calcular_total(15, 2)
+print("El total de Victor Pinargote es:", resultado)
+
+resultado = calcular_total(20, 3)
+print("El total del estudiante es:", resultado)
+
+def revisar_descuento(nombre, cantidad_cursos):
+    if cantidad_cursos >= 3:
+        print(f"{nombre} tiene descuento especial en sus cursos")
+    else:
+        print(f"{nombre} paga el precio normal del curso")
+
+revisar_descuento("Victor", 4)
+revisar_descuento("Carlos", 1)
+
+nombre_curso: str = "Python Basico"
+modulos: int = 8
+precio: float = 19.99
+disponible: bool = True
+
+def calcular_precio_final(precio_base: float, cantidad: int) -> float:
+    return precio_base * cantidad
+
+total_final: float = calcular_precio_final(25.0, 2)
+print("Total final calculado:", total_final)
