@@ -62,7 +62,12 @@ def documentar_cuerpo(schema: type[BaseModel], campo_archivo: str) -> dict[str, 
     form_schema = {
         **json_schema,
         "properties": {
-            **json_schema["properties"],
+            # Ejemplo vacío: si no, Swagger UI rellena el formulario con "string" y 0, y al
+            # subir solo una imagen sobrescribiría los demás campos.
+            **{
+                campo: {**definicion, "example": ""}
+                for campo, definicion in json_schema["properties"].items()
+            },
             campo_archivo: {"type": "string", "format": "binary"},
         },
     }
