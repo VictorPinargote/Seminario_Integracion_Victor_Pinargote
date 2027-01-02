@@ -119,3 +119,11 @@ bazel-out/
 
 # Angular specific
 .angular/
+
+
+# ==========================================
+# BASES DE DATOS LOCALES Y EVIDENCIAS
+# ==========================================
+*.db
+*.sqlite3
+Evidencias/

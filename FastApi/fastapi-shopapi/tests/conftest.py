@@ -51,7 +51,6 @@ def db_session() -> Session: # type: ignore
     finally:
         db.close()
 
-# tests/conftest.py — se añade al final del archivo
 
 @pytest.fixture()
 def staff_client(client: TestClient, db_session: Session):
